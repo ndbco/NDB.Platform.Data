@@ -1,0 +1,21 @@
+using Mediator;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Cqrs;
+using NDB.Platform.Ef;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Query;
+
+public sealed class Get{{Entity}}ListQuery : IQuery<ListResult<{{Entity}}Response>> { }
+
+public sealed class Get{{Entity}}ListHandler : IQueryHandler<Get{{Entity}}ListQuery, ListResult<{{Entity}}Response>>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Get{{Entity}}ListHandler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<ListResult<{{Entity}}Response>> Handle(Get{{Entity}}ListQuery query, CancellationToken ct)
+    {
+        return await _db.{{Entity}}.AsNoTracking().ToListResultAsync(x => x.ToResponse(), ct);
+    }
+}

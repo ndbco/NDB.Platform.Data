@@ -1,0 +1,31 @@
+using Mediator;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Audit.Extensions;
+using NDB.Platform.Cqrs;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Command;
+
+public sealed class Edit{{Entity}}Command : ICommand<Result>
+{
+    public {{PkType}} {{PkName}} { get; set; }
+{{EditAttributes}}
+}
+
+public sealed class Edit{{Entity}}Handler : ICommandHandler<Edit{{Entity}}Command, Result>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Edit{{Entity}}Handler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<Result> Handle(Edit{{Entity}}Command cmd, CancellationToken ct)
+    {
+        var item = await _db.{{Entity}}.FindAsync([cmd.{{PkName}}], ct);
+        if (item is null) return Result.NotFound("{{Entity}} tidak ditemukan");
+
+{{EditAttributes}}
+
+        await _db.SaveChangesWithAuditAsync(ct);
+        return Result.Success();
+    }
+}

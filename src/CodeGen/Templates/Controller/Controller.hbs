@@ -1,0 +1,53 @@
+using Mediator;
+using Microsoft.AspNetCore.Mvc;
+using NDB.Platform.Abstraction;
+using {{ns}}.Core.{{Entity}}.Command;
+using {{ns}}.Core.{{Entity}}.Query;
+using {{ns}}.Core.{{Entity}}.Object;
+
+namespace {{ns}}.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public sealed class {{Entity}}Controller : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public {{Entity}}Controller(IMediator mediator) => _mediator = mediator;
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById({{PkType}} id, CancellationToken ct)
+    {
+        var result = await _mediator.Send(new Get{{Entity}}ByIdQuery { {{PkName}} = id }, ct);
+        return result.IsSuccess ? Ok(result.Data) : NotFound(result.Message);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetList(CancellationToken ct)
+    {
+        var result = await _mediator.Send(new Get{{Entity}}ListQuery(), ct);
+        return Ok(result.Items);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Add([FromBody] Add{{Entity}}Command cmd, CancellationToken ct)
+    {
+        var result = await _mediator.Send(cmd, ct);
+        return result.IsSuccess ? Ok(result.Data) : BadRequest(result.Errors);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Edit({{PkType}} id, [FromBody] Edit{{Entity}}Command cmd, CancellationToken ct)
+    {
+        cmd.{{PkName}} = id;
+        var result = await _mediator.Send(cmd, ct);
+        return result.IsSuccess ? NoContent() : result.Status == ResultStatus.NotFound ? NotFound() : BadRequest(result.Errors);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete({{PkType}} id, CancellationToken ct)
+    {
+        var result = await _mediator.Send(new Delete{{Entity}}Command { {{PkName}} = id }, ct);
+        return result.IsSuccess ? NoContent() : result.Status == ResultStatus.NotFound ? NotFound() : BadRequest();
+    }
+}

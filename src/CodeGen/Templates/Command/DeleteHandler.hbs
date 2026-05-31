@@ -1,0 +1,29 @@
+using Mediator;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Audit.Extensions;
+using NDB.Platform.Cqrs;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Command;
+
+public sealed class Delete{{Entity}}Command : ICommand<Result>
+{
+    public {{PkType}} {{PkName}} { get; set; }
+}
+
+public sealed class Delete{{Entity}}Handler : ICommandHandler<Delete{{Entity}}Command, Result>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Delete{{Entity}}Handler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<Result> Handle(Delete{{Entity}}Command cmd, CancellationToken ct)
+    {
+        var item = await _db.{{Entity}}.FindAsync([cmd.{{PkName}}], ct);
+        if (item is null) return Result.NotFound("{{Entity}} tidak ditemukan");
+
+        _db.{{Entity}}.Remove(item);
+        await _db.SaveChangesWithAuditAsync(ct);
+        return Result.Success();
+    }
+}

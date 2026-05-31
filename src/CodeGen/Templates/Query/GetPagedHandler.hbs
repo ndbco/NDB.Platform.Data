@@ -1,0 +1,31 @@
+using Mediator;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Abstraction.Requests;
+using NDB.Platform.Cqrs;
+using NDB.Platform.Ef;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Query;
+
+public sealed class Get{{Entity}}PagedQuery : IQuery<PagedResult<{{Entity}}Response>>
+{
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+    public string? Keyword { get; set; }
+}
+
+public sealed class Get{{Entity}}PagedHandler : IQueryHandler<Get{{Entity}}PagedQuery, PagedResult<{{Entity}}Response>>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Get{{Entity}}PagedHandler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<PagedResult<{{Entity}}Response>> Handle(Get{{Entity}}PagedQuery query, CancellationToken ct)
+    {
+        var q = _db.{{Entity}}.AsNoTracking();
+        // TODO: apply filter/search as needed
+        return await q.ToPagedResultAsync(
+            new PagingRequest { Page = query.Page, PageSize = query.PageSize },
+            x => x.ToResponse(), ct);
+    }
+}

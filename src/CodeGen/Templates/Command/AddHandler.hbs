@@ -1,0 +1,32 @@
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Audit.Extensions;
+using NDB.Platform.Cqrs;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Command;
+
+public sealed class Add{{Entity}}Command : ICommand<Result<{{Entity}}Response>>
+{
+{{AddAttributes}}
+}
+
+public sealed class Add{{Entity}}Handler : ICommandHandler<Add{{Entity}}Command, Result<{{Entity}}Response>>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Add{{Entity}}Handler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<Result<{{Entity}}Response>> Handle(Add{{Entity}}Command cmd, CancellationToken ct)
+    {
+        var item = new {{Entity}}
+        {
+{{AddAttributes}}
+        };
+
+        _db.{{Entity}}.Add(item);
+        await _db.SaveChangesWithAuditAsync(ct);
+        return Result.Success(new {{Entity}}Response { {{PkName}} = item.{{PkName}} });
+    }
+}

@@ -1,0 +1,25 @@
+using Mediator;
+using NDB.Platform.Abstraction;
+using NDB.Platform.Cqrs;
+using {{modelNs}};
+
+namespace {{ns}}.Core.{{Entity}}.Query;
+
+public sealed class Get{{Entity}}ByIdQuery : IQuery<Result<{{Entity}}Response>>
+{
+    public {{PkType}} {{PkName}} { get; set; }
+}
+
+public sealed class Get{{Entity}}ByIdHandler : IQueryHandler<Get{{Entity}}ByIdQuery, Result<{{Entity}}Response>>
+{
+    private readonly ApplicationDbContext _db;
+
+    public Get{{Entity}}ByIdHandler(ApplicationDbContext db) => _db = db;
+
+    public async ValueTask<Result<{{Entity}}Response>> Handle(Get{{Entity}}ByIdQuery query, CancellationToken ct)
+    {
+        var item = await _db.{{Entity}}.FindAsync([query.{{PkName}}], ct);
+        if (item is null) return Result.NotFound<{{Entity}}Response>("{{Entity}} tidak ditemukan");
+        return Result.Success(item.ToResponse());
+    }
+}

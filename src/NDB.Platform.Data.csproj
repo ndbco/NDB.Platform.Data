@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>NDB.Platform.Data</PackageId>
+    <Title>NDB Platform Data</Title>
+    <Description>
+      The data layer library for NDB Platform projects. Provides three production-ready building blocks:
+
+      (1) Audit Trail — EF Core ChangeTracker integration that automatically records every Insert,
+      Update, and Delete with actor identity, timestamp, and field-level diffs. Actor info is
+      injected from JWT claims via a Mediator pipeline behavior. Storage is pluggable: implement
+      IAuditWriter to write audit entries anywhere (SQL table, Elasticsearch, file log, etc.).
+
+      (2) IQueryable Extensions — a complete set of composable extensions for EF Core queries:
+      ToPagedResultAsync, ToListResultAsync, ApplyFilter, ApplySort, ApplySorts,
+      ApplySearch (in-memory safe), WhereContainsIgnoreCase (ILIKE on PostgreSQL /
+      EF.Functions.Like fallback on SQL Server), IsUniqueViolation, IsForeignKeyViolation,
+      DetachAll, and EnsureNotTracked. All extensions are provider-agnostic by design.
+
+      (3) CRUD Code Generator — scaffolds a complete handler + controller stack from an EF entity
+      via Handlebars templates (10 built-in: Add/Edit/Delete handlers, GetById/GetList/GetPaged
+      handlers, Request/Response/Contract DTOs, REST controller). Templates are embedded and
+      fully customizable. A PowerShell script is included for one-command scaffold runs.
+
+      Requires NDB.Platform.Core (installed automatically). Provider (Npgsql / SqlServer)
+      is NOT included — install the provider in the consuming project.
+    </Description>
+    <RootNamespace>NDB.Platform</RootNamespace>
+    <AssemblyName>NDB.Platform.Data</AssemblyName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- NU5110/NU5111: .ps1 files in contentFiles are scaffold tools, not NuGet lifecycle scripts.
+         They are not executed by NuGet — they are invoked manually by developers after install. -->
+    <NoWarn>$(NoWarn);NU5110;NU5111</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package Assets">
+    <None Include="../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup Label="NDB Core">
+    <PackageReference Include="NDB.Platform.Core" />
+  </ItemGroup>
+
+  <ItemGroup Label="EF Core">
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Label="CodeGen">
+    <PackageReference Include="EntityFrameworkCore.Scaffolding.Handlebars">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Handlebars.Net" />
+  </ItemGroup>
+
+  <ItemGroup Label="Mediator (behaviors only)">
+    <PackageReference Include="Mediator.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft Extensions">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+
+  <ItemGroup Label="Embedded Templates">
+    <EmbeddedResource Include="CodeGen\Templates\**\*.hbs" />
+  </ItemGroup>
+
+  <ItemGroup Label="PowerShell Tools (pack as contentFiles)">
+    <Content Include="CodeGen\Tools\*.ps1" Pack="true" PackagePath="contentFiles/any/any/CodeTemplates/CodeGen/" />
+    <Content Include="CodeGen\Tools\README.md" Pack="true" PackagePath="contentFiles/any/any/CodeTemplates/CodeGen/" />
+  </ItemGroup>
+
+  <ItemGroup Label="InternalsVisibleTo">
+    <InternalsVisibleTo Include="NDB.Platform.Data.Tests" />
+  </ItemGroup>
+</Project>
